@@ -29,14 +29,13 @@ addUser.addEventListener('submit', async event => {
     })
     usernameInput.value = ''
     telephoneInput.value = ''
-
+    console.log(response.data.message)
     customerList.innerHTML = ''
     getUsers()
 })
 async function getData(IdOfUser) {
     let users = await axios.get('https://look-1-hm89.onrender.com/users')
     users = users.data.data
-    console.log(IdOfUser)
     for (const user of users) {
         if (user.userId == IdOfUser) {
             window.localStorage.setItem('userId', IdOfUser)
@@ -46,32 +45,33 @@ async function getData(IdOfUser) {
             break
         }
     }
-    // getFoods()
+    getFoods()
 }
 
-// async function getFoods() {
-//     let currendtId = window.localStorage.getItem('userId')
-//     let response = await axios.get(
-//         'https://look-1-hm89.onrender.com/orders/1',
-//         {
-//             userId: currendtId
-//         }
-//     )
-//     response = response.data.data
-//     console.log(response)
-//     for (const food of response) {
-//         orderList.innerHTML += `
-//                             <li class="order-item">
-//                                 <img src="https://look-1-hm89.onrender.com/" />
-//                                 <div>
-//                                     <span class="order-name">${food.foods.food_name}</span>
-//                                     <span class="order-count">${food.count}</span>
-//                                 </div>
-//                             </li>
-//         `
-//         console.log(food.count)
-//     }
-// }
+async function getFoods() {
+    let currendtId = window.localStorage.getItem('userId')
+    let response = await axios.get(
+        `https://look-1-hm89.onrender.com/orders/${currendtId}`,
+        {
+            userId: currendtId
+        }
+    )
+    response = response.data.data
+    orderList.innerHTML = ''
+    console.log(response)
+    response.forEach(food => {
+        orderList.innerHTML += `
+                            <li class="order-item">
+                                <img src="https://look-1-hm89.onrender.com${food.foods[0].food_img}" />
+                                <div>
+                                    <span class="order-name">${food.foods[0].food_name}</span>
+                                    <span class="order-count">${food.count}</span>
+                                </div>
+                            </li>
+        `
+        console.log(food.foods.food_name)
+    })
+}
 
 !(async () => {
     let foods = await axios.get('https://look-1-hm89.onrender.com/foods')
@@ -85,14 +85,10 @@ async function getData(IdOfUser) {
 
 foodsForm.addEventListener('submit', async event => {
     event.preventDefault()
-    console.log({
-        rawUserId: window.localStorage.getItem('userId'),
-        rawFoodId: foodsSelect.value
-    })
-
     let order = await axios.post('https://look-1-hm89.onrender.com/orders', {
-        userId: +window.localStorage.getItem('userId'),
-        foodId: +foodsSelect.value
+        userId: window.localStorage.getItem('userId'),
+        foodId: foodsSelect.value,
+        count: foodsCount.value
     })
-    console.log(order)
+    getFoods()
 })
