@@ -45,10 +45,6 @@ addUser.addEventListener('submit', async event => {
                 'https://look-1-hm89.onrender.com/users',
                 sentObj
             )
-
-            console.log(response)
-            console.log(response.data.message)
-
             usernameInput.value = ''
             telephoneInput.value = ''
             customerList.innerHTML = ''
