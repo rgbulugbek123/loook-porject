@@ -5,6 +5,14 @@ let orderedFood = document.querySelector('.order-item')
 let foodsSelect = document.querySelector('#foodsSelect')
 let orderList = document.querySelector('.orders-list')
 
+getFoods()
+if (!window.localStorage.getItem('username')) {
+    !(() => {
+        clientId.textContent = window.localStorage.getItem('userId')
+        userHeader.textContent = window.localStorage.getItem('userName')
+    })()
+}
+
 async function getUsers() {
     let users = await axios.get('https://look-1-hm89.onrender.com/users')
     users = users.data.data
@@ -23,11 +31,14 @@ getUsers()
 
 addUser.addEventListener('submit', async event => {
     event.preventDefault()
-    let response = await axios.post('https://look-1-hm89.onrender.com/users', {
+    let sentObj = {
         username: usernameInput.value,
         telephone: telephoneInput.value
+    }
+    let response = await axios.post('https://look-1-hm89.onrender.com/users', {
+        sentObj
     })
-    usernameInput.value = ''
+    if (response.status) usernameInput.value = ''
     telephoneInput.value = ''
     console.log(response.data.message)
     customerList.innerHTML = ''
