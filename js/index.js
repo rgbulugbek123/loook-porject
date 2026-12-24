@@ -50,11 +50,7 @@ addUser.addEventListener('submit', async event => {
             customerList.innerHTML = ''
             getUsers()
         } catch (error) {
-            if (error.response && error.response.status === 400) {
-                alert(error.response.data.message)
-            } else {
-                console.error('Request failed:', error)
-            }
+            alert(error.response.data.message)
         }
     })
 })
