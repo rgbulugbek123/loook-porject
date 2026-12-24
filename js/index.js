@@ -31,18 +31,36 @@ getUsers()
 
 addUser.addEventListener('submit', async event => {
     event.preventDefault()
-    let sentObj = {
-        username: usernameInput.value,
-        telephone: telephoneInput.value
-    }
-    let response = await axios.post('https://look-1-hm89.onrender.com/users', {
-        sentObj
+
+    addUser.addEventListener('submit', async event => {
+        event.preventDefault()
+
+        let sentObj = {
+            username: usernameInput.value,
+            telephone: telephoneInput.value
+        }
+
+        try {
+            let response = await axios.post(
+                'https://look-1-hm89.onrender.com/users',
+                sentObj
+            )
+
+            console.log(response)
+            console.log(response.data.message)
+
+            usernameInput.value = ''
+            telephoneInput.value = ''
+            customerList.innerHTML = ''
+            getUsers()
+        } catch (error) {
+            if (error.response && error.response.status === 400) {
+                alert(error.response.data.message)
+            } else {
+                console.error('Request failed:', error)
+            }
+        }
     })
-    if (response.status) usernameInput.value = ''
-    telephoneInput.value = ''
-    console.log(response.data.message)
-    customerList.innerHTML = ''
-    getUsers()
 })
 async function getData(IdOfUser) {
     let users = await axios.get('https://look-1-hm89.onrender.com/users')
@@ -69,7 +87,6 @@ async function getFoods() {
     )
     response = response.data.data
     orderList.innerHTML = ''
-    console.log(response)
     response.forEach(food => {
         orderList.innerHTML += `
                             <li class="order-item">
@@ -80,7 +97,6 @@ async function getFoods() {
                                 </div>
                             </li>
         `
-        console.log(food.foods.food_name)
     })
 }
 
@@ -96,10 +112,17 @@ async function getFoods() {
 
 foodsForm.addEventListener('submit', async event => {
     event.preventDefault()
-    let order = await axios.post('https://look-1-hm89.onrender.com/orders', {
-        userId: window.localStorage.getItem('userId'),
-        foodId: foodsSelect.value,
-        count: foodsCount.value
-    })
+    try {
+        let order = await axios.post(
+            'https://look-1-hm89.onrender.com/orders',
+            {
+                userId: window.localStorage.getItem('userId'),
+                foodId: foodsSelect.value,
+                count: foodsCount.value
+            }
+        )
+    } catch (error) {
+        alert(error.response.data.message)
+    }
     getFoods()
 })
